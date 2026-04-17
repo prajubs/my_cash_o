@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ola Receipt</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* ─── WRAPPER ─── */
+        .page-wrapper {
+            display: flex;
+            gap: 24px;
+            align-items: flex-start;
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        /* ─── PHONE FRAME ─── */
+        .phone-frame {
+            width: 400px;
+            min-width: 400px;
+            background: #fff;
+            border-radius: 32px;
+            box-shadow: 0 8px 40px rgba(0,0,0,0.15), 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Status bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 20px 4px;
+            background: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .status-bar-left { }
+        .status-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .battery-icon {
+            width: 20px;
+            height: 10px;
+            border: 1.5px solid #1a1a1a;
+            border-radius: 2px;
+            position: relative;
+            display: inline-block;
+        }
+        .battery-icon::after {
+            content: '';
+            position: absolute;
+            right: -4px;
+            top: 2px;
+            width: 2px;
+            height: 4px;
+            background: #1a1a1a;
+            border-radius: 0 1px 1px 0;
+        }
+        .battery-fill {
+            position: absolute;
+            top: 1px; left: 1px;
+            width: 60%;
+            height: calc(100% - 2px);
+            background: #4caf50;
+            border-radius: 1px;
+        }
+
+        /* Header */
+        .receipt-header {
+            display: flex;
+            align-items: flex-start;
+            padding: 12px 16px 12px;
+            background: #fff;
+            gap: 12px;
+        }
+        .back-arrow {
+            font-size: 22px;
+            color: #1a1a1a;
+            cursor: pointer;
+            margin-top: 2px;
+            line-height: 1;
+        }
+        .header-text h1 {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1a1a1a;
+            line-height: 1.3;
+        }
+        .header-text .crn {
+            font-size: 13px;
+            font-weight: 400;
+            color: #666;
+            margin-top: 2px;
+        }
+
+        /* Map */
+        .map-section {
+            width: 100%;
+            height: 180px;
+            position: relative;
+            overflow: hidden;
+        }
+        .map-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .ola-maps-label {
+            position: absolute;
+            bottom: 8px;
+            left: 8px;
+            font-size: 9px;
+            color: #666;
+            background: rgba(255,255,255,0.8);
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: #e8e8e8;
+            margin: 0 16px;
+        }
+        .divider-full {
+            height: 6px;
+            background: #f5f5f5;
+        }
+
+        /* Driver section */
+        .driver-section {
+            display: flex;
+            align-items: flex-start;
+            padding: 16px;
+            gap: 12px;
+        }
+        .driver-photo {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e0e0e0;
+            flex-shrink: 0;
+        }
+        .driver-info {
+            flex: 1;
+        }
+        .driver-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+        .car-details {
+            font-size: 13px;
+            color: #666;
+            margin-top: 3px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+        .car-details .star {
+            color: #fbc02d;
+            font-size: 14px;
+        }
+        .car-details .rating {
+            font-weight: 600;
+            color: #1a1a1a;
+            font-size: 13px;
+        }
+        .status-badge {
+            padding: 4px 14px;
+            border: 1.5px solid #4caf50;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4caf50;
+            white-space: nowrap;
+            align-self: flex-start;
+            margin-top: 4px;
+        }
+        .you-rated {
+            font-size: 13px;
+            color: #666;
+            margin-top: 6px;
+        }
+        .stars-row {
+            display: flex;
+            gap: 2px;
+            margin-top: 4px;
+        }
+        .stars-row .star-filled {
+            color: #fbc02d;
+            font-size: 18px;
+        }
+
+        /* Amount section */
+        .amount-section {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            gap: 10px;
+        }
+        .amount-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .amount-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+        .amount-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        /* Route section */
+        .route-section {
+            padding: 12px 16px 16px;
+        }
+        .route-point {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            position: relative;
+        }
+        .route-point + .route-point {
+            margin-top: 16px;
+        }
+        .route-dot-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 14px;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .route-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            z-index: 1;
+        }
+        .route-dot.green { background: #4caf50; }
+        .route-dot.red { background: #f44336; }
+        .route-line {
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 36px;
+            border-left: 2px dashed #ccc;
+        }
+        .route-time {
+            font-size: 13px;
+            color: #666;
+            min-width: 64px;
+            flex-shrink: 0;
+            padding-top: 0px;
+            line-height: 1.3;
+        }
+        .route-address {
+            font-size: 14px;
+            color: #1a1a1a;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        /* Bill Details */
+        .bill-header {
+            padding: 16px 16px 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 16px;
+        }
+        .bill-row .label {
+            font-size: 14px;
+            color: #444;
+        }
+        .bill-row .value {
+            font-size: 14px;
+            color: #1a1a1a;
+            font-weight: 500;
+        }
+        .bill-row.total {
+            border-top: 1px solid #e8e8e8;
+            margin-top: 4px;
+            padding-top: 12px;
+        }
+        .bill-row.total .label,
+        .bill-row.total .value {
+            font-weight: 700;
+            font-size: 14px;
+        }
+        .bill-row.payable {
+            padding: 14px 16px 16px;
+        }
+        .bill-row.payable .label {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+        .bill-row.payable .value {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        /* Nav bar */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 0 6px;
+            border-top: 1px solid #eee;
+            background: #fff;
+        }
+        .nav-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .nav-square {
+            width: 16px;
+            height: 16px;
+            border: 2px solid #666;
+            border-radius: 3px;
+        }
+        .nav-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #666;
+            border-radius: 50%;
+        }
+        .nav-triangle {
+            width: 0;
+            height: 0;
+            border-left: 10px solid #666;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+        }
+
+        /* ─── EDIT PANEL ─── */
+        .edit-panel {
+            flex: 1;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 24px;
+            max-width: 480px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .edit-panel h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .edit-panel h2 .icon {
+            font-size: 22px;
+        }
+
+        .edit-group {
+            margin-bottom: 18px;
+        }
+        .edit-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+        .edit-group input,
+        .edit-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 10px;
+            outline: none;
+            color: #1a1a1a;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fafafa;
+        }
+        .edit-group input:focus,
+        .edit-group textarea:focus {
+            border-color: #4caf50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+            background: #fff;
+        }
+        .edit-group textarea {
+            resize: vertical;
+            min-height: 56px;
+        }
+        .edit-group .row {
+            display: flex;
+            gap: 10px;
+        }
+        .edit-group .row > div {
+            flex: 1;
+        }
+        .edit-group .row label {
+            margin-bottom: 4px;
+        }
+
+        .photo-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .photo-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #e0e0e0;
+        }
+        .photo-upload-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #4caf50;
+            border: 1.5px solid #4caf50;
+            border-radius: 8px;
+            cursor: pointer;
+            background: transparent;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .photo-upload-btn:hover {
+            background: #4caf50;
+            color: #fff;
+        }
+
+        .map-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .map-preview {
+            width: 80px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 1.5px solid #e0e0e0;
+        }
+
+        .edit-section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1a1a1a;
+            padding: 12px 0 8px;
+            border-top: 1px solid #f0f0f0;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Scrollbar */
+        .edit-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+        .edit-panel::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 4px;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 860px) {
+            .page-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+            .phone-frame {
+                min-width: unset;
+                width: 100%;
+                max-width: 400px;
+            }
+            .edit-panel {
+                max-width: 400px;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <!-- ─── RECEIPT (Phone) ─── -->
+    <div class="phone-frame" id="receiptFrame">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-bar-left" id="statusTime">9:45</div>
+            <div class="status-bar-right">
+                <span class="battery-icon"><span class="battery-fill"></span></span>
+            </div>
+        </div>
+
+        <!-- Header -->
+        <div class="receipt-header">
+            <div class="back-arrow">←</div>
+            <div class="header-text">
+                <h1 id="displayDateTime">Wed, Apr 15, 09:45 AM</h1>
+                <div class="crn">CRN <span id="displayCRN">10698439521</span></div>
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="map-section">
+            <img id="displayMap" src="" alt="Route Map">
+            <div class="ola-maps-label">OLA MAPS</div>
+        </div>
+
+        <div class="divider-full"></div>
+
+        <!-- Driver -->
+        <div class="driver-section">
+            <img id="displayPhoto" class="driver-photo" src="" alt="Driver Photo">
+            <div class="driver-info">
+                <div class="driver-name" id="displayDriverName">Sunil B R</div>
+                <div class="car-details">
+                    <span id="displayCarName">White Maruti Suzuki Dzire</span> · 
+                    <span class="star">★</span> 
+                    <span class="rating" id="displayRating">4.8</span>
+                </div>
+                <div class="you-rated">You rated</div>
+                <div class="stars-row">
+                    <span class="star-filled">★</span>
+                    <span class="star-filled">★</span>
+                    <span class="star-filled">★</span>
+                    <span class="star-filled">★</span>
+                    <span class="star-filled">★</span>
+                </div>
+            </div>
+            <div class="status-badge">Completed</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Amount -->
+        <div class="amount-section">
+            <div class="amount-icon">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="22" stroke="#bbb" stroke-width="2" fill="none"/>
+                    <circle cx="24" cy="24" r="18" stroke="#ddd" stroke-width="1" fill="none" stroke-dasharray="4 3"/>
+                    <text x="24" y="29" text-anchor="middle" font-size="16" font-weight="700" fill="#333">₹</text>
+                </svg>
+            </div>
+            <div class="amount-value">₹ <span id="displayAmount">1550</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Route -->
+        <div class="route-section">
+            <div class="route-point">
+                <div class="route-time" id="displayPickupTime">10:31 AM</div>
+                <div class="route-dot-col">
+                    <div class="route-dot green"></div>
+                    <div class="route-line"></div>
+                </div>
+                <div class="route-address" id="displayPickupAddr">ProTech Engineering Private Limited, Doddanna Industrial Estste H...</div>
+            </div>
+            <div class="route-point">
+                <div class="route-time" id="displayDropTime">12:01 PM</div>
+                <div class="route-dot-col">
+                    <div class="route-dot red"></div>
+                </div>
+                <div class="route-address" id="displayDropAddr">TVS Institute For Quality And Leadership (IQL), Attibele - Anekal Rd...</div>
+            </div>
+        </div>
+
+        <div class="divider-full"></div>
+
+        <!-- Bill Details -->
+        <div class="bill-header">Bill Details</div>
+        <div class="bill-row">
+            <span class="label">Popular Fare</span>
+            <span class="value" id="displayFare">₹ 1500.88</span>
+        </div>
+        <div class="bill-row">
+            <span class="label">Rounded Off</span>
+            <span class="value" id="displayRounded">- ₹ 0.03</span>
+        </div>
+        <div class="bill-row total">
+            <span class="label">Total Bill</span>
+            <span class="value">₹ <span id="displayTotalBill">1550</span></span>
+        </div>
+
+        <div class="divider" style="margin-top:8px;"></div>
+
+        <div class="bill-row payable">
+            <span class="label">Total Payable</span>
+            <span class="value">₹ <span id="displayTotalPayable">1550</span></span>
+        </div>
+
+        <!-- Bottom Nav -->
+        <div class="bottom-nav">
+            <div class="nav-btn"><div class="nav-square"></div></div>
+            <div class="nav-btn"><div class="nav-circle"></div></div>
+            <div class="nav-btn"><div class="nav-triangle"></div></div>
+        </div>
+    </div>
+
+    <!-- ─── EDIT PANEL ─── -->
+    <div class="edit-panel">
+        <h2><span class="icon">✏️</span> Edit Receipt</h2>
+
+        <!-- Date / Time / CRN -->
+        <div class="edit-section-title">📅 Date & Identification</div>
+        <div class="edit-group">
+            <div class="row">
+                <div>
+                    <label>Date</label>
+                    <input type="date" id="editDate" value="2026-04-15">
+                </div>
+                <div>
+                    <label>Time</label>
+                    <input type="time" id="editTime" value="09:45">
+                </div>
+            </div>
+        </div>
+        <div class="edit-group">
+            <label>CRN Number</label>
+            <input type="text" id="editCRN" value="10698439521" placeholder="CRN Number">
+        </div>
+
+        <!-- Driver -->
+        <div class="edit-section-title">🧑‍✈️ Driver Details</div>
+        <div class="edit-group">
+            <label>Driver Name</label>
+            <input type="text" id="editDriverName" value="Sunil B R" placeholder="Driver Name">
+        </div>
+        <div class="edit-group">
+            <label>Car Name / Details</label>
+            <input type="text" id="editCarName" value="White Maruti Suzuki Dzire" placeholder="Car details">
+        </div>
+        <div class="edit-group">
+            <label>Rating</label>
+            <input type="text" id="editRating" value="4.8" placeholder="e.g. 4.8">
+        </div>
+        <div class="edit-group">
+            <label>Driver Photo</label>
+            <div class="photo-upload-wrapper">
+                <img id="photoPreview" class="photo-preview" src="" alt="Preview">
+                <label class="photo-upload-btn" for="editPhoto">Upload Photo</label>
+                <input type="file" id="editPhoto" accept="image/*" style="display:none;">
+            </div>
+        </div>
+
+        <!-- Map -->
+        <div class="edit-section-title">🗺️ Map Image</div>
+        <div class="edit-group">
+            <label>Route Map</label>
+            <div class="map-upload-wrapper">
+                <img id="mapPreview" class="map-preview" src="" alt="Map Preview">
+                <label class="photo-upload-btn" for="editMap">Upload Map</label>
+                <input type="file" id="editMap" accept="image/*" style="display:none;">
+            </div>
+        </div>
+
+        <!-- Addresses -->
+        <div class="edit-section-title">📍 Route Details</div>
+        <div class="edit-group">
+            <div class="row">
+                <div>
+                    <label>Pickup Time</label>
+                    <input type="text" id="editPickupTime" value="10:31 AM" placeholder="e.g. 10:31 AM">
+                </div>
+                <div>
+                    <label>Drop Time</label>
+                    <input type="text" id="editDropTime" value="12:01 PM" placeholder="e.g. 12:01 PM">
+                </div>
+            </div>
+        </div>
+        <div class="edit-group">
+            <label>Pickup Address</label>
+            <textarea id="editPickupAddr" placeholder="Pickup address">ProTech Engineering Private Limited, Doddanna Industrial Estste H...</textarea>
+        </div>
+        <div class="edit-group">
+            <label>Drop Address</label>
+            <textarea id="editDropAddr" placeholder="Drop address">TVS Institute For Quality And Leadership (IQL), Attibele - Anekal Rd...</textarea>
+        </div>
+
+        <!-- Billing -->
+        <div class="edit-section-title">💰 Billing</div>
+        <div class="edit-group">
+            <label>Total Amount (₹)</label>
+            <input type="number" id="editAmount" value="1550" placeholder="Amount">
+        </div>
+        <div class="edit-group">
+            <div class="row">
+                <div>
+                    <label>Popular Fare (₹)</label>
+                    <input type="text" id="editFare" value="1500.88" placeholder="e.g. 1500.88">
+                </div>
+                <div>
+                    <label>Rounded Off (₹)</label>
+                    <input type="text" id="editRounded" value="0.03" placeholder="e.g. 0.03">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── DEFAULT IMAGES ───
+    const DEFAULT_DRIVER_PHOTO = 'data:image/svg+xml,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="50" fill="#e0e0e0"/>
+            <circle cx="50" cy="38" r="18" fill="#bbb"/>
+            <ellipse cx="50" cy="80" rx="30" ry="22" fill="#bbb"/>
+        </svg>
+    `);
+
+    const DEFAULT_MAP = 'data:image/svg+xml,' + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="180" viewBox="0 0 400 180">
+            <rect width="400" height="180" fill="#e8f5e9"/>
+            <text x="200" y="90" text-anchor="middle" font-size="14" fill="#999" font-family="sans-serif">Map Preview</text>
+        </svg>
+    `);
+
+    // Initialize default images
+    document.getElementById('displayPhoto').src = DEFAULT_DRIVER_PHOTO;
+    document.getElementById('photoPreview').src = DEFAULT_DRIVER_PHOTO;
+    document.getElementById('displayMap').src = DEFAULT_MAP;
+    document.getElementById('mapPreview').src = DEFAULT_MAP;
+
+    // ─── FORMAT DATE ───
+    function formatDate(dateStr, timeStr) {
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const d = new Date(dateStr + 'T' + timeStr);
+        if (isNaN(d)) return 'Invalid Date';
+        const day = days[d.getDay()];
+        const mon = months[d.getMonth()];
+        const date = d.getDate();
+        let hours = d.getHours();
+        const mins = String(d.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        const hh = String(hours).padStart(2, '0');
+        return `${day}, ${mon} ${date}, ${hh}:${mins} ${ampm}`;
+    }
+
+    // ─── LIVE BINDINGS ───
+    function bindInput(inputId, callback) {
+        const el = document.getElementById(inputId);
+        el.addEventListener('input', callback);
+    }
+
+    // Date & Time
+    function updateDateTime() {
+        const date = document.getElementById('editDate').value;
+        const time = document.getElementById('editTime').value;
+        document.getElementById('displayDateTime').textContent = formatDate(date, time);
+        // Update status bar time
+        const d = new Date(date + 'T' + time);
+        if (!isNaN(d)) {
+            let h = d.getHours(), m = String(d.getMinutes()).padStart(2,'0');
+            document.getElementById('statusTime').textContent = `${h}:${m}`;
+        }
+    }
+    bindInput('editDate', updateDateTime);
+    bindInput('editTime', updateDateTime);
+
+    // CRN
+    bindInput('editCRN', () => {
+        document.getElementById('displayCRN').textContent = document.getElementById('editCRN').value;
+    });
+
+    // Driver name
+    bindInput('editDriverName', () => {
+        document.getElementById('displayDriverName').textContent = document.getElementById('editDriverName').value;
+    });
+
+    // Car name
+    bindInput('editCarName', () => {
+        document.getElementById('displayCarName').textContent = document.getElementById('editCarName').value;
+    });
+
+    // Rating
+    bindInput('editRating', () => {
+        document.getElementById('displayRating').textContent = document.getElementById('editRating').value;
+    });
+
+    // Pickup / Drop times
+    bindInput('editPickupTime', () => {
+        document.getElementById('displayPickupTime').textContent = document.getElementById('editPickupTime').value;
+    });
+    bindInput('editDropTime', () => {
+        document.getElementById('displayDropTime').textContent = document.getElementById('editDropTime').value;
+    });
+
+    // Addresses
+    bindInput('editPickupAddr', () => {
+        document.getElementById('displayPickupAddr').textContent = document.getElementById('editPickupAddr').value;
+    });
+    bindInput('editDropAddr', () => {
+        document.getElementById('displayDropAddr').textContent = document.getElementById('editDropAddr').value;
+    });
+
+    // Amount
+    bindInput('editAmount', () => {
+        const amt = document.getElementById('editAmount').value;
+        document.getElementById('displayAmount').textContent = amt;
+        document.getElementById('displayTotalBill').textContent = amt;
+        document.getElementById('displayTotalPayable').textContent = amt;
+    });
+
+    // Fare
+    bindInput('editFare', () => {
+        document.getElementById('displayFare').textContent = '₹ ' + document.getElementById('editFare').value;
+    });
+
+    // Rounded
+    bindInput('editRounded', () => {
+        document.getElementById('displayRounded').textContent = '- ₹ ' + document.getElementById('editRounded').value;
+    });
+
+    // Photo upload
+    document.getElementById('editPhoto').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            document.getElementById('displayPhoto').src = ev.target.result;
+            document.getElementById('photoPreview').src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Map upload
+    document.getElementById('editMap').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            document.getElementById('displayMap').src = ev.target.result;
+            document.getElementById('mapPreview').src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Initialize display
+    updateDateTime();
+</script>
+
+</body>
+</html>
